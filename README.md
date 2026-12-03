@@ -15,43 +15,42 @@ Features:
 
 * [Supplementary webpage with documentation and exercises](https://hsf-training.github.io/hsf-training-cms-analysis-webpage/)
 * [Indico agenda of the event](https://indico.cern.ch/event/854880/)
-* [Record on the CERN Open Data portal used as baseline](http://opendata.web.cern.ch/record/12350)
+* [Record on the CERN Open Data portal used as baseline](https://opendata.cern.ch/record/12350)
 
 ## How to run the analysis
 
-The analysis needs only ROOT (6.16 or later) and Python (2 and 3 should work).
+The analysis needs only a recent ROOT 6 release (tested with ROOT 6.38–6.40) and Python 3.
 
-TODO: People will go for the first option whatever it is, so let's shuffle accordingly.
+### Option 1: lxplus or any machine with CVMFS
 
-## Option 1: lxplus or any machine with CVMFS
-
-You can run on any CVMFS enabled machine such as lxplus sourcing an LCG release (don't forget to select the correct platform if you don't use lxplus with CentOS 7). Run the following commands to connect to lxplus with your CERN account and source the correct software stack.
+You can run on any CVMFS-enabled machine such as lxplus by sourcing a current LCG release (select the platform matching your OS if you are not on Enterprise Linux 9). Run the following commands to connect to lxplus with your CERN account and source the software stack:
 
 ```bash
 ssh your_user@lxplus.cern.ch
-source /cvmfs/sft.cern.ch/lcg/views/LCG_95/x86_64-centos7-gcc8-opt/setup.sh
+source /cvmfs/sft.cern.ch/lcg/views/LCG_109/x86_64-el9-gcc13-opt/setup.sh
 ```
 
-# Option 2: Using conda
+### Option 2: Using conda
 
-Install conda and ROOT following the instructions [here](https://indico.cern.ch/event/759388/contributions/3306849/attachments/1816254/2968550/root_conda_forge.pdf). Works for Linux and macOS.
+Install ROOT from `conda-forge` using `conda` or `mamba` (works on Linux and macOS; see the [ROOT installation guide](https://root.cern/install/#conda) for details):
 
+```bash
+conda create -n cms-analysis -c conda-forge root
+conda activate cms-analysis
+```
 
-# Option 3: Using Docker
+### Option 3: Using Docker
 
 ```bash
 cd /path/to/analysis/repo
+docker run -it --rm -v $PWD:/analysis -w /analysis rootproject/root:6.38.00-ubuntu25.10 /bin/bash
 ```
-
-```bash
-docker run -it --rm -v $PWD:/analysis -w /analysis rootproject/root:6.26.10-conda /bin/bash
- ```
 
 ## Preprocessing: Reducing the initial samples
 
 To reduce the initial samples to a fraction of the size, call the bash script `reduce.sh`, which processes all relevant samples with a constant reduction factor.
 
-The already reduced samples are placed on a public EOS space here: `root://eospublic.cern.ch//eos/root-eos/HiggsTauTauReduced/`
+The already reduced samples are placed on a public EOS space (`root://eospublic.cern.ch//eos/root-eos/HiggsTauTauReduced/`) and are also accessible over HTTPS at `https://root.cern/files/HiggsTauTauReduced/`.
 
 ## Runtime
 
@@ -66,13 +65,13 @@ The already reduced samples are placed on a public EOS space here: `root://eospu
 - [Plotting] Instant
 - [Fit] Almost instant
 
-Note that skimming and histogram production can be run seamlessly in multi-threading mode. I removed the feature for now so that we don't break any workflow later on (container, ReANA, ...) but we could improve the runtime by a factor of around N (N being the number of threads used / physical cores).
+Note that skimming and histogram production can also be run in multi-threading mode (via `ROOT::EnableImplicitMT()`), which scales the runtime down with the number of available cores; it is disabled by default for compatibility with single-core container and workflow environments (such as REANA).
 
 ## Step 1: Skimming
 
 The first analysis step skims the NanoAOD-like samples with a baseline selection and finds valid muon-tau pairs. The output is written as a flat ntuple for further processing. Run `bash skim.sh /path/to/dir/with/samples /path/to/output/dir` to skim all (reduced) samples.
 
-You have the option to download the samples beforehand or stream the data. To download the samples, run `bash download.sh /path/to/output/dir` and point for the `skim.sh` script to this directory. To stream the data, run `bash skim.sh root://eospublic.cern.ch//eos/root-eos/HiggsTauTauReduced/ /path/to/output/dir`.
+You have the option to download the samples beforehand or stream the data. To download the samples, run `bash download.sh /path/to/output/dir` and point the `skim.sh` script to this directory. To stream the data over HTTPS, run `bash skim.sh https://root.cern/files/HiggsTauTauReduced/ /path/to/output/dir` (or via XRootD if available, using `root://eospublic.cern.ch//eos/root-eos/HiggsTauTauReduced/`).
 
 ## Step 2: Histograms
 

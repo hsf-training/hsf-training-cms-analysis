@@ -3,11 +3,8 @@
 INPUT_DIR=$1
 OUTPUT_DIR=$2
 
-# Sanitize input path, XRootD breaks if we double accidentally a slash
-if [ "${INPUT_DIR: -1}" = "/" ];
-then
-    INPUT_DIR=${INPUT_DIR::-1}
-fi
+# Sanitize input path to avoid accidental double slashes
+INPUT_DIR=${INPUT_DIR%/}
 
 # Compile executable
 echo ">>> Compile skimming executable ..."
