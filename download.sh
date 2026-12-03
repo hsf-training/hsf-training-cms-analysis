@@ -6,5 +6,5 @@ OUTPUT_DIR=$1
 while IFS=, read -r SAMPLE UNUSED
 do
     echo ">>> Download sample ${SAMPLE}"
-    xrdcp root://eospublic.cern.ch//eos/root-eos/HiggsTauTauReduced/${SAMPLE}.root ${OUTPUT_DIR}
+    curl -fSL -o "${OUTPUT_DIR%/}/${SAMPLE}.root" "https://root.cern/files/HiggsTauTauReduced/${SAMPLE}.root"
 done < skim.csv

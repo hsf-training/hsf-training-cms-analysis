@@ -66,7 +66,6 @@ def main(path, output):
 
     meas.SetLumi(1.0)
     meas.SetLumiRelErr(0.10)
-    meas.SetExportOnly(False)
 
     channel = ROOT.RooStats.HistFactory.Channel("channel")
     channel.SetData("data_obs", inputfile)

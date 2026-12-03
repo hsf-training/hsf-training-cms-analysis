@@ -12,11 +12,10 @@ on:
 jobs:
   test-analysis:
     runs-on: ubuntu-latest
-    container: rootproject/root:6.26.10-conda
+    container: rootproject/root:6.38.00-ubuntu25.10
 
     permissions:
       contents: read
-      packages: write
 
     name: run-test
     steps:
@@ -27,7 +26,7 @@ jobs:
       - name: skim
         run: |
           mkdir -p $HOME/awesome-workshop/skims
-          bash skim.sh root://eospublic.cern.ch//eos/root-eos/HiggsTauTauReduced/ $HOME/awesome-workshop/skims
+          bash skim.sh https://root.cern/files/HiggsTauTauReduced/ $HOME/awesome-workshop/skims
 
       - name: histogram
         run: |
