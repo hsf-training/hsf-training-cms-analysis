@@ -74,6 +74,8 @@ The first analysis step skims the NanoAOD-like samples with a baseline selection
 
 You have the option to download the samples beforehand or stream the data. To download the samples, run `bash download.sh /path/to/output/dir` and point for the `skim.sh` script to this directory. To stream the data, run `bash skim.sh root://eospublic.cern.ch//eos/root-eos/HiggsTauTauReduced/ /path/to/output/dir`.
 
+To save time, you can skim only some of the samples by passing their names (as listed in `skim.csv`) after the output directory, e.g. `bash skim.sh /path/to/dir/with/samples /path/to/output/dir DYJetsToLL TTbar`. You can also abort the skimming at any time with `Ctrl+C`: the partially written output of the current sample is removed, and the histogramming step only processes the samples that were skimmed completely.
+
 ## Step 2: Histograms
 
 Next, we make histograms of all variables and physics processes for later plotting. Call `bash histograms.sh /path/to/dir/with/skims /path/to/output/dir` to run the workflow.
